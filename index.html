@@ -3,106 +3,124 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#02050c" />
+    <meta name="theme-color" content="#04060b" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2302050c'/%3E%3Cpath d='M8 18.5c4.1-1 7.6-4.5 8.8-9.1.4 5.2 2.6 9.1 7.2 11.7' fill='none' stroke='%23f3f3ef'/%3E%3Ccircle cx='21.6' cy='9.3' r='1.2' fill='%23f3f3ef'/%3E%3C/svg%3E"
     />
     <meta
       name="description"
-      content="A quiet, procedural meteor shower viewed from beneath a dark summer sky."
+      content="Tonight's real sky, with every naked-eye star and meteor shower where it belongs. Look around, wait for a meteor, leave the shutter open."
     />
     <title>Nocturne — Meteor Shower</title>
+    <link rel="preload" href="./assets/fonts/newsreader-light.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
-    <script src="./app.js" defer></script>
-  <!-- social preview -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="thite.site">
-  <meta property="og:title" content="Nocturne — Meteor Shower">
-  <meta property="og:description" content="An immersive, procedural meteor-shower experience built for the browser.">
-  <meta property="og:url" content="https://night.thite.site/">
-  <meta property="og:image" content="https://night.thite.site/og.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Nocturne — Meteor Shower">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Nocturne — Meteor Shower">
-  <meta name="twitter:description" content="An immersive, procedural meteor-shower experience built for the browser.">
-  <meta name="twitter:image" content="https://night.thite.site/og.png">
-  <meta name="twitter:image:alt" content="Nocturne — Meteor Shower">
+    <script type="module" src="./src/main.js"></script>
+    <!-- social preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="thite.site" />
+    <meta property="og:title" content="Nocturne — Meteor Shower" />
+    <meta property="og:description" content="Tonight's real sky. Look around, wait for a meteor, leave the shutter open." />
+    <meta property="og:url" content="https://night.thite.site/" />
+    <meta property="og:image" content="https://night.thite.site/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Milky Way and a meteor above a still mountain lake" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nocturne — Meteor Shower" />
+    <meta name="twitter:description" content="Tonight's real sky. Look around, wait for a meteor, leave the shutter open." />
+    <meta name="twitter:image" content="https://night.thite.site/og.png" />
+    <meta name="twitter:image:alt" content="The Milky Way and a meteor above a still mountain lake" />
   </head>
   <body>
     <a class="skip-link" href="#controls">Skip to controls</a>
 
-    <main class="sky" aria-label="An immersive meteor shower at night">
-      <canvas id="sky-canvas" aria-hidden="true"></canvas>
-      <div class="atmosphere" aria-hidden="true"></div>
-      <div class="grain" aria-hidden="true"></div>
+    <main id="sky" class="sky">
+      <canvas
+        id="view"
+        tabindex="0"
+        role="application"
+        aria-label="Night sky. Arrow keys look around, plus and minus zoom, Enter sends a meteor."
+      ></canvas>
+      <canvas id="chart" aria-hidden="true"></canvas>
 
-      <header class="site-header">
-        <a class="brand" href="#" aria-label="Nocturne, return to the sky">
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <circle cx="16" cy="16" r="14.5"></circle>
-            <path d="M8 18.5c4.1-1 7.6-4.5 8.8-9.1.4 5.2 2.6 9.1 7.2 11.7"></path>
-            <circle cx="21.6" cy="9.3" r="1.2" class="brand-star"></circle>
-          </svg>
-          <span>NOCTURNE</span>
-        </a>
+      <header class="top">
+        <p class="brand">Nocturne</p>
+        <button type="button" id="when" class="when" aria-expanded="false" aria-controls="panel">
+          <span id="when-date"></span> <span id="when-time"></span>
+        </button>
       </header>
 
-      <section class="intro" aria-labelledby="intro-title">
-        <p class="eyebrow"><span></span> Under the Perseids</p>
-        <h1 id="intro-title">Look up.</h1>
-        <p class="intro-copy">Let your eyes adjust.<br />The sky will come to you.</p>
+      <section class="intro" id="intro">
+        <h1>Look up.</h1>
+        <p>Let your eyes adjust.<br />The sky will come to you.</p>
       </section>
 
-      <p class="interaction-hint" id="interaction-hint">
-        <span class="hint-mark" aria-hidden="true"></span>
-        Tap the sky to trace a meteor
-      </p>
+      <p class="hint" id="hint">Drag to look around. Tap the sky for a meteor.</p>
 
-      <section class="scene-picker" aria-label="Choose a sky scene">
-        <p>Scene</p>
-        <div>
-          <button type="button" data-scene="open-sky" aria-pressed="true">Open sky</button>
-          <button type="button" data-scene="distant-butte" aria-pressed="false">Low horizon</button>
-          <button type="button" data-scene="desert-tree" aria-pressed="false">Desert tree</button>
+      <aside class="panel" id="panel" aria-label="Choose a sky" hidden>
+        <div class="panel-head">
+          <h2>Choose a sky</h2>
+          <button type="button" id="panel-close">close</button>
         </div>
-      </section>
+        <fieldset>
+          <legend>Night</legend>
+          <div id="showers" class="showers"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Place</legend>
+          <div id="scenes" class="row"></div>
+          <button type="button" id="locate" class="line-button"></button>
+        </fieldset>
+        <fieldset>
+          <legend>Meteors</legend>
+          <div id="paces" class="row"></div>
+          <p id="pace-note" class="note"></p>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="moon-toggle" checked /> <span>Moon in the sky</span></label>
+        <p class="note credits">
+          Stars: Hipparcos, via <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>. Milky Way:
+          <a href="https://svs.gsfc.nasa.gov/4851">NASA/Goddard SVS</a>, from Gaia.
+        </p>
+      </aside>
 
       <section class="controls" id="controls" aria-label="Sky controls">
-        <div class="observation" aria-live="polite">
-          <span class="observation-dot" aria-hidden="true"></span>
-          <span id="meteor-count">Waiting for first light</span>
+        <div class="status">
+          <p id="shower-name" class="shower-name"></p>
+          <p id="shower-info"></p>
         </div>
-        <div class="control-buttons">
-          <button id="sound-toggle" type="button" aria-label="Enable night sounds" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M11 5 6.7 8.5H3.5v7h3.2L11 19V5Z"></path>
-              <path class="sound-wave" d="M14.5 9.1a4 4 0 0 1 0 5.8M17.4 6.6a7.5 7.5 0 0 1 0 10.8"></path>
-            </svg>
-            <span>Night sounds</span>
-          </button>
-          <button id="motion-toggle" type="button" aria-label="Pause sky motion" aria-pressed="false">
-            <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 6.5v11M16 6.5v11"></path>
-            </svg>
-            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m9 6.5 8 5.5-8 5.5v-11Z"></path>
-            </svg>
-            <span>Pause sky</span>
-          </button>
+
+        <div class="dial">
+          <svg id="dial-curve" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+            <path id="moon-curve"></path>
+            <path id="radiant-curve"></path>
+          </svg>
+          <input type="range" id="time" min="0" max="1000" step="1" aria-label="Time of night" />
+          <div class="dial-labels"><span id="dusk"></span><button type="button" id="now">now</button><span id="dawn"></span></div>
+        </div>
+
+        <div class="buttons">
+          <button type="button" id="sky-button" aria-expanded="false" aria-controls="panel">sky</button>
+          <button type="button" id="chart-button" aria-pressed="false">chart</button>
+          <button type="button" id="sound-button" aria-pressed="false">sound</button>
+          <button type="button" id="pause-button" aria-pressed="false">pause</button>
+          <button type="button" id="expose-button" class="expose">open shutter</button>
         </div>
       </section>
 
-      <p class="sr-only" id="motion-description">
-        Meteors appear at irregular intervals and travel outward from a shared radiant point.
-      </p>
+      <section class="exposure" id="exposure" aria-label="Long exposure" hidden>
+        <p id="exposure-time" role="timer"></p>
+        <div class="buttons">
+          <button type="button" id="close-shutter" class="expose">close shutter</button>
+          <button type="button" id="save-photo" class="expose">save photograph</button>
+          <button type="button" id="discard-photo">back to the sky</button>
+        </div>
+      </section>
+
+      <p class="sr-only" id="announce" aria-live="polite"></p>
     </main>
 
-    <noscript>
-      <p class="noscript">Enable JavaScript to watch the meteor shower.</p>
-    </noscript>
+    <noscript><p class="fallback">Enable JavaScript to see the sky.</p></noscript>
   </body>
 </html>
